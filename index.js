@@ -8,6 +8,20 @@ document.querySelector(".button-34").addEventListener('click',function(){
     var lives=3;
     var score=0;
     var l=["a","b","c","d","e","f","g","h","i","j","k","l","m","n","o","p","q","r","s","t","u","v","w","x","y","z"];
+    
+    // Function to calculate spawn interval based on score (exponential decay)
+    // Starts at 7000ms, decreases smoothly as score increases
+    // The formula: baseInterval * e^(-score * decayFactor)
+    // With decayFactor = 0.05, it provides slow-paced exponential increase in difficulty
+    function getSpawnInterval(score) {
+        const baseInterval = 7000;
+        const minInterval = 1500; // Minimum interval to keep it playable
+        const decayFactor = 0.05; // Controls how fast difficulty increases (smaller = slower)
+        return Math.max(minInterval, baseInterval * Math.exp(-score * decayFactor));
+    }
+    
+    var currentInterval = 7000;
+    
     var x=setInterval(() => {
         var target=l[Math.floor(Math.random()*26)];
         document.querySelector("."+target).innerHTML="🎯";
@@ -43,6 +57,10 @@ document.querySelector(".button-34").addEventListener('click',function(){
                 }
             }
         };
+        
+        // Calculate next interval based on current score for exponential difficulty increase
+        currentInterval = getSpawnInterval(score);
+        
         setTimeout(() => {
             document.removeEventListener("keydown",logic);
             for(i=0;i<l.length;i++){
@@ -52,5 +70,5 @@ document.querySelector(".button-34").addEventListener('click',function(){
         }, 3000);
         console.log(lives);
         console.log(target);
-    }, 7000);
+    }, currentInterval);
 });
